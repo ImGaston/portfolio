@@ -24,7 +24,7 @@ const Home = ({ posts }) => {
           >
             Revfactor
           </a>
-          , full-time. We price 322 short-term rental listings across 114 U.S.
+          . We price 322 short-term rental listings across 114 U.S.
           markets, pairing dynamic pricing with hands-on revenue strategy for
           owners who want to stay in control.
         </p>

@@ -1,7 +1,7 @@
 # Portfolio - Gastón Corbalán
 
 ## Project Overview
-Personal portfolio website for Gastón Corbalán, a Revenue Management and Pricing specialist based in Madrid. Co-founder of Revfactor (full-time).
+Personal portfolio website for Gastón Corbalán, a Revenue Management and Pricing specialist based in Madrid. Co-founder of Revfactor.
 
 ## Tech Stack
 - **Framework:** Next.js 14.2 (Pages Router)
