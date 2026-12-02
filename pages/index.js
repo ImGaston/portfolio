@@ -24,20 +24,16 @@ const Home = ({ posts }) => {
           >
             Revfactor
           </a>
-          . Revenue Management and Pricing specialist at{' '}
-          <a
-            target="_blank"
-            href="https://blackbirdhm.com/"
-            rel="noreferrer"
-            className="link"
-          >
-            Blackbird HM
-          </a>
-          .
+          . We price 322 short-term rental listings across 114 U.S.
+          markets, pairing dynamic pricing with hands-on revenue strategy for
+          owners who want to stay in control.
         </p>
         <p>
-          Apart from my current role, working to bring hotel revenue techniques
-          to Airbnb listings using data analytics.
+          Outside work, I shoot film and play tennis. Some of the{' '}
+          <Link href="/photos" className="link">
+            photos
+          </Link>{' '}
+          end up here.
         </p>
       </section>
 
