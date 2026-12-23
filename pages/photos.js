@@ -6,26 +6,28 @@ import { getAllPhotos } from '../lib/photos';
 // The column is 36rem wide minus 1.25rem of padding on each side.
 const SIZES = '(min-width: 36rem) 33.5rem, calc(100vw - 2.5rem)';
 
-// The page is in English, so dates are too ("21 Oct 2026"). Camera dates carry
-// no time zone: they are stored as the day and shown as is.
-const formatDate = (day) =>
-  day
-    ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : '';
+// The page is in English, so dates are too ("21 Oct 2026", or "May 2024" when only
+// the month is known). The date is the day the photo was taken, with no time zone.
+const formatDate = (date) => {
+  if (!date) return '';
+  const [y, m, d] = date.split('-');
+  return new Date(Date.UTC(y, m - 1, d || 1, 12)).toLocaleDateString('en-GB', {
+    day: d ? 'numeric' : undefined,
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
 
 const src = (id, w) => `/photos/${id}-${w}.webp`;
 
 const Photo = ({ photo, first }) => {
   const largest = photo.widths[photo.widths.length - 1];
   const details = [photo.camera, photo.settings].filter(Boolean).join(' · ');
-  const date = (
+  const date = photo.date && (
     <span className="shrink-0 text-sm text-muted tabular-nums">{formatDate(photo.date)}</span>
   );
+  const hasCaption = photo.title || date || details;
   return (
     <figure>
       <img
@@ -41,17 +43,19 @@ const Photo = ({ photo, first }) => {
         className="photo"
         style={{ backgroundColor: photo.color || undefined }}
       />
-      <figcaption className="mt-3">
-        {photo.title ? (
-          <span className="flex items-baseline justify-between gap-4">
-            <span>{photo.title}</span>
-            {date}
-          </span>
-        ) : (
-          <span className="block">{date}</span>
-        )}
-        {details && <span className="block text-sm text-muted">{details}</span>}
-      </figcaption>
+      {hasCaption && (
+        <figcaption className="mt-3">
+          {photo.title ? (
+            <span className="flex items-baseline justify-between gap-4">
+              <span>{photo.title}</span>
+              {date}
+            </span>
+          ) : (
+            date && <span className="block">{date}</span>
+          )}
+          {details && <span className="block text-sm text-muted">{details}</span>}
+        </figcaption>
+      )}
     </figure>
   );
 };

@@ -47,12 +47,26 @@ function slugify(text) {
 // Nombres que pone la cámara o el teléfono: no sirven como título.
 const CAMERA_NAME = /^(img|dsc|dscf|dscn|_dsc|pxl|mvimg|gopr|dji|photo|image|r\d|l\d|p\d|\d)[\w-]*$/i;
 
-function titleFromFilename(file) {
-  const base = path.basename(file, path.extname(file)).trim();
-  if (CAMERA_NAME.test(base.replace(/\s+/g, '_'))) return '';
-  const text = base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return text.charAt(0).toUpperCase() + text.slice(1);
+// Fecha al principio del nombre: "2024-05-06 Barceloneta.jpg" o "2024-05 Barceloneta.jpg".
+// Es la forma de fechar fotos de película, cuyo archivo solo trae la fecha del escaneo.
+const NAME_DATE = /^((?:19|20)\d\d)[-_.]?(0[1-9]|1[0-2])(?:[-_.]?(0[1-9]|[12]\d|3[01]))?(?=$|[\s_-])/;
+
+function parseFilename(file) {
+  let base = path.basename(file, path.extname(file)).trim();
+  let date = '';
+  const match = base.match(NAME_DATE);
+  if (match) {
+    date = [match[1], match[2], match[3]].filter(Boolean).join('-');
+    base = base.slice(match[0].length).replace(/^[\s_-]+/, '');
+  }
+  if (!base || CAMERA_NAME.test(base.replace(/\s+/g, '_'))) return { date, title: '' };
+  const title = base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return { date, title: title.charAt(0).toUpperCase() + title.slice(1) };
 }
+
+// Escáneres de película: su EXIF dice cuándo se escaneó, no cuándo se sacó la foto,
+// y la "cámara" es el escáner. Frontier (SP-3000, SP-500…), Noritsu, Epson, Plustek, Coolscan.
+const SCANNER = /\b(sp-?\d{3,4}|frontier|noritsu|hs-?1800|ls-?\d{3,4}|coolscan|plustek|opticfilm|perfection|pakon|imacon|flextight)\b/i;
 
 const text = (v) => {
   if (v == null) return '';
@@ -83,15 +97,25 @@ function camera(make, model) {
     .join(' ');
 }
 
-async function readMeta(file, stat) {
+// Subí este número cuando cambie cómo se leen los datos: las fotos ya publicadas
+// se vuelven a leer (sin regenerar las imágenes).
+const META_VERSION = 2;
+
+async function readMeta(file) {
   let m = {};
   try {
     m = (await exifr.parse(file, { xmp: true, iptc: true, tiff: true, exif: true, gps: false })) || {};
   } catch {
     // Sin metadatos legibles: seguimos con lo que haya.
   }
-  const taken = m.DateTimeOriginal || m.CreateDate || stat.mtime;
-  const title = text(m.title) || text(m.ObjectName) || text(m.Headline) || titleFromFilename(file);
+  const fromName = parseFilename(file);
+  const device = camera(m.Make, m.Model);
+  const scanned = SCANNER.test(`${text(m.Make)} ${text(m.Model)} ${text(m.Software)}`);
+  // Solo la fecha de la toma: la del nombre del archivo, o la de la cámara. Nunca la del
+  // archivo (es cuándo lo copiaste), ni la de un escáner, ni una fecha futura.
+  const taken = scanned ? null : m.DateTimeOriginal || m.CreateDate;
+  const exifDay = taken instanceof Date && !isNaN(taken) && taken <= new Date() ? isoDay(taken) : '';
+  const title = text(m.title) || text(m.ObjectName) || text(m.Headline) || fromName.title;
   const description = text(m.description) || text(m.Caption) || text(m.ImageDescription);
   const settings = [
     m.FocalLength ? `${Math.round(m.FocalLength)}mm` : '',
@@ -100,10 +124,11 @@ async function readMeta(file, stat) {
     m.ISO ? `ISO ${m.ISO}` : '',
   ].filter(Boolean);
   return {
+    metaVersion: META_VERSION,
     title,
     alt: description || title,
-    date: isoDay(taken instanceof Date ? taken : new Date(taken)),
-    camera: camera(m.Make, m.Model),
+    date: fromName.date || exifDay,
+    camera: scanned ? '' : device,
     settings: settings.join(' · '),
   };
 }
@@ -174,20 +199,21 @@ async function main() {
       // Huella barata (tamaño + fecha de modificación) para no reprocesar en cada corrida.
       const fingerprint = `${stat.size}-${Math.round(stat.mtimeMs)}`;
       const prev = previous.get(source);
-      if (prev && prev.fingerprint === fingerprint) {
+      if (prev && prev.fingerprint === fingerprint && prev.metaVersion === META_VERSION) {
         photos.push(prev);
         usedIds.add(prev.id);
         continue;
       }
 
       const hash = crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
-      const meta = await readMeta(file, stat);
+      const meta = await readMeta(file);
       const id = `${slugify(path.basename(source, path.extname(source)))}-${hash}`;
       usedIds.add(id);
 
       if (prev && prev.id === id) {
-        // Mismo contenido (solo cambió la fecha del archivo): solo actualizamos datos.
-        photos.push({ ...prev, ...meta, fingerprint });
+        // Mismo contenido (cambió la fecha del archivo o cómo leemos los datos):
+        // solo actualizamos los datos, sin regenerar las imágenes.
+        photos.push({ ...prev, ...meta, fingerprint, added: prev.added || isoDay(stat.mtime) });
         continue;
       }
 
@@ -195,7 +221,7 @@ async function main() {
       if (DRY_RUN) continue;
       try {
         const image = await render(file, id, tmp);
-        photos.push({ id, source, fingerprint, ...meta, ...image });
+        photos.push({ id, source, fingerprint, added: isoDay(new Date()), ...meta, ...image });
       } catch (err) {
         changes.pop();
         console.error(`  no pude procesar ${source}: ${err.message}`);
@@ -219,7 +245,15 @@ async function main() {
     }
   }
 
-  photos.sort((a, b) => b.date.localeCompare(a.date) || a.source.localeCompare(b.source));
+  // Primero las fechadas, de la más nueva a la más vieja; después las sin fecha, por orden
+  // de llegada. Una fecha de solo mes ("2024-05") va después de los días de ese mes.
+  photos.sort(
+    (a, b) =>
+      !a.date - !b.date ||
+      (b.date || '').localeCompare(a.date || '') ||
+      (b.added || '').localeCompare(a.added || '') ||
+      a.source.localeCompare(b.source)
+  );
   if (!DRY_RUN) {
     fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
     const json = `${JSON.stringify(photos, null, 2)}\n`;

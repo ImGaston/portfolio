@@ -17,9 +17,15 @@ La carpeta se crea sola la primera vez. Sirve exportar desde Lightroom, desde la
   nombre del archivo (`Atardecer en el Retiro.jpg` → "Atardecer en el Retiro"). Los nombres que
   pone la cámara (`IMG_2210`, `DSCF0042`…) se ignoran y la foto queda solo con la fecha.
 - **Texto alternativo**: la descripción/pie de foto si la tiene; si no, el título.
-- **Fecha**: la de la toma (EXIF); si no hay, la del archivo.
+- **Fecha**: solo la del día en que se sacó la foto. Sale del nombre del archivo si empieza
+  con una fecha (`2024-05-06 Barceloneta.jpg`, o `2024-05 Barceloneta.jpg` si solo sabés el mes);
+  si no, de la cámara (EXIF). Nunca se usa la fecha en que copiaste el archivo. Si no hay
+  fecha de toma, la foto se muestra sin fecha.
+- **Fotos de película**: los escaneos del laboratorio (Frontier SP-3000, Noritsu, etc.) traen la
+  fecha del escaneo, no la de la toma, así que se ignora, y tampoco se muestra el escáner como
+  cámara. Para fecharlas, poné la fecha al principio del nombre del archivo.
 - **Datos de cámara**: cámara, focal, diafragma, velocidad e ISO, en gris debajo.
-- Orden: de la más nueva a la más vieja según la fecha de toma.
+- Orden: de la más nueva a la más vieja según la fecha de toma; las fotos sin fecha van al final.
 
 ## Cómo funciona
 
