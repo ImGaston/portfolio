@@ -5,8 +5,8 @@
     "fingerprint": "1674718-1788347506000",
     "title": "",
     "alt": "",
-    "date": "2026-12-28",
-    "camera": "FUJI PHOTO FILM SP-3000",
+    "date": "",
+    "camera": "",
     "settings": "",
     "width": 2728,
     "height": 1830,
@@ -15,7 +15,9 @@
       640,
       1200,
       1800
-    ]
+    ],
+    "metaVersion": 2,
+    "added": "2026-09-02"
   },
   {
     "id": "033920-83ecf422",
@@ -23,8 +25,8 @@
     "fingerprint": "1677874-1788347506000",
     "title": "",
     "alt": "",
-    "date": "2026-12-28",
-    "camera": "FUJI PHOTO FILM SP-3000",
+    "date": "",
+    "camera": "",
     "settings": "",
     "width": 2728,
     "height": 1830,
@@ -33,7 +35,9 @@
       640,
       1200,
       1800
-    ]
+    ],
+    "metaVersion": 2,
+    "added": "2026-09-02"
   },
   {
     "id": "033934-ee14d764",
@@ -41,8 +45,8 @@
     "fingerprint": "1616271-1788347506000",
     "title": "",
     "alt": "",
-    "date": "2026-12-28",
-    "camera": "FUJI PHOTO FILM SP-3000",
+    "date": "",
+    "camera": "",
     "settings": "",
     "width": 2728,
     "height": 1830,
@@ -51,7 +55,9 @@
       640,
       1200,
       1800
-    ]
+    ],
+    "metaVersion": 2,
+    "added": "2026-09-02"
   },
   {
     "id": "187018-46b6d236",
@@ -59,8 +65,8 @@
     "fingerprint": "1137113-1715164463000",
     "title": "",
     "alt": "",
-    "date": "2024-05-06",
-    "camera": "FUJI PHOTO FILM SP-3000",
+    "date": "",
+    "camera": "",
     "settings": "",
     "width": 2716,
     "height": 1830,
@@ -69,6 +75,8 @@
       640,
       1200,
       1800
-    ]
+    ],
+    "metaVersion": 2,
+    "added": "2024-05-08"
   }
 ]
