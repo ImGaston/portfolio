@@ -1,5 +1,59 @@
 [
   {
+    "id": "033835-dd6734f9",
+    "source": "033835.JPG",
+    "fingerprint": "1674718-1788347506000",
+    "title": "",
+    "alt": "",
+    "date": "2026-12-28",
+    "camera": "FUJI PHOTO FILM SP-3000",
+    "settings": "",
+    "width": 2728,
+    "height": 1830,
+    "color": "#081808",
+    "widths": [
+      640,
+      1200,
+      1800
+    ]
+  },
+  {
+    "id": "033920-83ecf422",
+    "source": "033920.JPG",
+    "fingerprint": "1677874-1788347506000",
+    "title": "",
+    "alt": "",
+    "date": "2026-12-28",
+    "camera": "FUJI PHOTO FILM SP-3000",
+    "settings": "",
+    "width": 2728,
+    "height": 1830,
+    "color": "#e8e8e8",
+    "widths": [
+      640,
+      1200,
+      1800
+    ]
+  },
+  {
+    "id": "033934-ee14d764",
+    "source": "033934.JPG",
+    "fingerprint": "1616271-1788347506000",
+    "title": "",
+    "alt": "",
+    "date": "2026-12-28",
+    "camera": "FUJI PHOTO FILM SP-3000",
+    "settings": "",
+    "width": 2728,
+    "height": 1830,
+    "color": "#181818",
+    "widths": [
+      640,
+      1200,
+      1800
+    ]
+  },
+  {
     "id": "187018-46b6d236",
     "source": "187018.JPG",
     "fingerprint": "1137113-1715164463000",
